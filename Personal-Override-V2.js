@@ -1,54 +1,122 @@
-// Clash Mi JS override V3.0. Preserve subscription rules and proxy groups.
 function main(config) {
-  var direct = ['boc.cn','bankofchina.com','cbhb.com.cn','citicbank.com','ecitic.com','spdb.com.cn','spdb.com','citics.com','zts.com.cn','qlzq.com.cn','95516.com','unionpay.com','unionpayintl.com','qq.com','weixin.com','wechat.com','gtimg.com','qpic.cn','qlogo.cn','tenpay.com','servicewechat.com'];
-  // China Broadnet (candidate service domains)
-  direct = direct.concat(["10099.com.cn","cnbn.cn"]);
-  // China Mobile (candidate service domains)
-  direct = direct.concat(["10086.cn","chinamobile.com","cmcc.com.cn"]);
-  // China Telecom (candidate service domains)
-  direct = direct.concat(["189.cn","chinatelecom.com.cn","chinatelecom.cn","10000.gd.cn"]);
-  // Traffic 12123 (candidate service domains)
-  direct = direct.concat(["122.gov.cn","12123.gov.cn"]);
-  // Ping An Auto (candidate service domains)
-  direct = direct.concat(["pingan.com","pingan.com.cn","pingan.cn"]);
-  // Taobao and Xianyu (candidate service domains)
-  direct = direct.concat(["taobao.com","taobao.cn","tmall.com","alicdn.com","tbcdn.cn","goofish.com","alibabausercontent.com"]);
-  // Dianping (candidate service domains)
-  direct = direct.concat(["dianping.com","meituan.com","meituan.net","dpfile.com"]);
-  // JD (candidate service domains)
-  direct = direct.concat(["jd.com","jd.hk","360buy.com","360buyimg.com","jdcloud.com"]);
-  // Pinduoduo (candidate service domains)
-  direct = direct.concat(["pinduoduo.com","yangkeduo.com","pddpic.com","pddimg.com"]);
-  // Douyin and Hongguo (candidate service domains)
-  direct = direct.concat(["douyin.com","douyincdn.com","douyinpic.com","douyinvod.com","amemv.com","snssdk.com","iesdouyin.com","byteimg.com","bytedance.com","bytedance.net","bytecdn.cn","zijieapi.com","hongguo.com","hongguoduanju.com","fanqienovel.com","fanqiecdn.com"]);
-  // NetEase Music (candidate service domains)
-  direct = direct.concat(["music.163.com","music.126.net","netease.com","163.com","126.net"]);
-  // Kuaishou (candidate service domains)
-  direct = direct.concat(["kuaishou.com","gifshow.com","kwai.com","yximgs.com","ksapisrv.com","kwaicdn.com"]);
-  // Alipay (candidate service domains)
-  direct = direct.concat(["alipay.com","alipayobjects.com","alipay.com.cn","antgroup.com"]);
-  // Quark (candidate service domains)
-  direct = direct.concat(["quark.cn","quark.com.cn","uc.cn","ucweb.com","uczzd.cn"]);
-  // Doubao (candidate service domains)
-  direct = direct.concat(["doubao.com","volces.com","volcengine.com","byteplus.com"]);
-  // Qwen (candidate service domains)
-  direct = direct.concat(["qianwen.com","tongyi.com","tongyi.aliyun.com","qwen.ai","aliyuncs.com"]);
-  // Amap (candidate service domains)
-  direct = direct.concat(["amap.com","autonavi.com","amapauto.com"]);
-  // Aima (candidate service domains)
-  direct = direct.concat(["aimatech.com","aimabike.com"]);
-  direct = direct.filter(function(d,i,a) { return a.indexOf(d) === i; });
-  var ai = ['apple-relay.apple.com','apple-relay.cloudflare.com','apple-relay.fastly-edge.com','guzzoni.apple.com','smoot.apple.com','cp4.cloudflare.com','openai.com','chatgpt.com','oaistatic.com','oaiusercontent.com'];
-  // Community candidates, not confirmed as required by Apple.
-  var optional = ['gateway.icloud.com','eligibility.apple.com','eligibility.apple','api-siri-prod.apple.com','apple-relay.akamaized.net','apple-relay.mask.apple-dns.net'];
+  var group = '';
   var groups = config['proxy-groups'] || [];
-  var group = groups.filter(function(g) { return g.name === '🔰 选择节点'; })[0];
-  if (!group) group = groups.filter(function(g) { return g.type === 'select' && /选择节点/.test(g.name); })[0];
-  var extra = direct.map(function(d) { return 'DOMAIN-SUFFIX,' + d + ',DIRECT'; });
-  // If the subscription changes group names, retain original AI routing rather than reference a missing group.
-  if (group) extra = extra.concat(ai.map(function(d) { return 'DOMAIN-SUFFIX,' + d + ',' + group.name; }));
-  if (group) extra = extra.concat(optional.map(function(d) { return (d === 'eligibility.apple' ? 'DOMAIN-SUFFIX,' : 'DOMAIN,') + d + ',' + group.name; }));
-  var original = Array.isArray(config.rules) ? config.rules : [];
-  config.rules = extra.concat(original.filter(function(r) { return extra.indexOf(r) === -1; }));
+  for (var i = 0; i < groups.length; i++) {
+    if (groups[i].type === 'select' && groups[i].name.indexOf('选择节点') !== -1) { group = groups[i].name; break; }
+  }
+  var ai = [];
+  if (group) {
+    var domains = ["apple-relay.apple.com","apple-relay.cloudflare.com","apple-relay.fastly-edge.com","guzzoni.apple.com","smoot.apple.com","cp4.cloudflare.com","openai.com","chatgpt.com","oaistatic.com","oaiusercontent.com","gateway.icloud.com","eligibility.apple.com","eligibility.apple","api-siri-prod.apple.com","apple-relay.akamaized.net","apple-relay.mask.apple-dns.net"];
+    for (var j = 0; j < domains.length; j++) {
+      ai.push((j < 10 || j === 12 ? 'DOMAIN-SUFFIX,' : 'DOMAIN,') + domains[j] + ',' + group);
+    }
+  }
+  config.rules = ai.concat([
+  "DOMAIN-SUFFIX,boc.cn,DIRECT",
+  "DOMAIN-SUFFIX,bankofchina.com,DIRECT",
+  "DOMAIN-SUFFIX,cbhb.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,citicbank.com,DIRECT",
+  "DOMAIN-SUFFIX,ecitic.com,DIRECT",
+  "DOMAIN-SUFFIX,spdb.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,spdb.com,DIRECT",
+  "DOMAIN-SUFFIX,citics.com,DIRECT",
+  "DOMAIN-SUFFIX,zts.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,qlzq.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,95516.com,DIRECT",
+  "DOMAIN-SUFFIX,unionpay.com,DIRECT",
+  "DOMAIN-SUFFIX,unionpayintl.com,DIRECT",
+  "DOMAIN-SUFFIX,qq.com,DIRECT",
+  "DOMAIN-SUFFIX,weixin.com,DIRECT",
+  "DOMAIN-SUFFIX,wechat.com,DIRECT",
+  "DOMAIN-SUFFIX,gtimg.com,DIRECT",
+  "DOMAIN-SUFFIX,qpic.cn,DIRECT",
+  "DOMAIN-SUFFIX,qlogo.cn,DIRECT",
+  "DOMAIN-SUFFIX,tenpay.com,DIRECT",
+  "DOMAIN-SUFFIX,servicewechat.com,DIRECT",
+  "DOMAIN-SUFFIX,10099.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,cnbn.cn,DIRECT",
+  "DOMAIN-SUFFIX,10086.cn,DIRECT",
+  "DOMAIN-SUFFIX,chinamobile.com,DIRECT",
+  "DOMAIN-SUFFIX,cmcc.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,189.cn,DIRECT",
+  "DOMAIN-SUFFIX,chinatelecom.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,chinatelecom.cn,DIRECT",
+  "DOMAIN-SUFFIX,10000.gd.cn,DIRECT",
+  "DOMAIN-SUFFIX,122.gov.cn,DIRECT",
+  "DOMAIN-SUFFIX,12123.gov.cn,DIRECT",
+  "DOMAIN-SUFFIX,pingan.com,DIRECT",
+  "DOMAIN-SUFFIX,pingan.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,pingan.cn,DIRECT",
+  "DOMAIN-SUFFIX,taobao.com,DIRECT",
+  "DOMAIN-SUFFIX,taobao.cn,DIRECT",
+  "DOMAIN-SUFFIX,tmall.com,DIRECT",
+  "DOMAIN-SUFFIX,alicdn.com,DIRECT",
+  "DOMAIN-SUFFIX,tbcdn.cn,DIRECT",
+  "DOMAIN-SUFFIX,goofish.com,DIRECT",
+  "DOMAIN-SUFFIX,alibabausercontent.com,DIRECT",
+  "DOMAIN-SUFFIX,dianping.com,DIRECT",
+  "DOMAIN-SUFFIX,meituan.com,DIRECT",
+  "DOMAIN-SUFFIX,meituan.net,DIRECT",
+  "DOMAIN-SUFFIX,dpfile.com,DIRECT",
+  "DOMAIN-SUFFIX,jd.com,DIRECT",
+  "DOMAIN-SUFFIX,jd.hk,DIRECT",
+  "DOMAIN-SUFFIX,360buy.com,DIRECT",
+  "DOMAIN-SUFFIX,360buyimg.com,DIRECT",
+  "DOMAIN-SUFFIX,jdcloud.com,DIRECT",
+  "DOMAIN-SUFFIX,pinduoduo.com,DIRECT",
+  "DOMAIN-SUFFIX,yangkeduo.com,DIRECT",
+  "DOMAIN-SUFFIX,pddpic.com,DIRECT",
+  "DOMAIN-SUFFIX,pddimg.com,DIRECT",
+  "DOMAIN-SUFFIX,douyin.com,DIRECT",
+  "DOMAIN-SUFFIX,douyincdn.com,DIRECT",
+  "DOMAIN-SUFFIX,douyinpic.com,DIRECT",
+  "DOMAIN-SUFFIX,douyinvod.com,DIRECT",
+  "DOMAIN-SUFFIX,amemv.com,DIRECT",
+  "DOMAIN-SUFFIX,snssdk.com,DIRECT",
+  "DOMAIN-SUFFIX,iesdouyin.com,DIRECT",
+  "DOMAIN-SUFFIX,byteimg.com,DIRECT",
+  "DOMAIN-SUFFIX,bytedance.com,DIRECT",
+  "DOMAIN-SUFFIX,bytedance.net,DIRECT",
+  "DOMAIN-SUFFIX,bytecdn.cn,DIRECT",
+  "DOMAIN-SUFFIX,zijieapi.com,DIRECT",
+  "DOMAIN-SUFFIX,hongguo.com,DIRECT",
+  "DOMAIN-SUFFIX,hongguoduanju.com,DIRECT",
+  "DOMAIN-SUFFIX,fanqienovel.com,DIRECT",
+  "DOMAIN-SUFFIX,fanqiecdn.com,DIRECT",
+  "DOMAIN-SUFFIX,music.163.com,DIRECT",
+  "DOMAIN-SUFFIX,music.126.net,DIRECT",
+  "DOMAIN-SUFFIX,netease.com,DIRECT",
+  "DOMAIN-SUFFIX,163.com,DIRECT",
+  "DOMAIN-SUFFIX,126.net,DIRECT",
+  "DOMAIN-SUFFIX,kuaishou.com,DIRECT",
+  "DOMAIN-SUFFIX,gifshow.com,DIRECT",
+  "DOMAIN-SUFFIX,kwai.com,DIRECT",
+  "DOMAIN-SUFFIX,yximgs.com,DIRECT",
+  "DOMAIN-SUFFIX,ksapisrv.com,DIRECT",
+  "DOMAIN-SUFFIX,kwaicdn.com,DIRECT",
+  "DOMAIN-SUFFIX,alipay.com,DIRECT",
+  "DOMAIN-SUFFIX,alipayobjects.com,DIRECT",
+  "DOMAIN-SUFFIX,alipay.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,antgroup.com,DIRECT",
+  "DOMAIN-SUFFIX,quark.cn,DIRECT",
+  "DOMAIN-SUFFIX,quark.com.cn,DIRECT",
+  "DOMAIN-SUFFIX,uc.cn,DIRECT",
+  "DOMAIN-SUFFIX,ucweb.com,DIRECT",
+  "DOMAIN-SUFFIX,uczzd.cn,DIRECT",
+  "DOMAIN-SUFFIX,doubao.com,DIRECT",
+  "DOMAIN-SUFFIX,volces.com,DIRECT",
+  "DOMAIN-SUFFIX,volcengine.com,DIRECT",
+  "DOMAIN-SUFFIX,byteplus.com,DIRECT",
+  "DOMAIN-SUFFIX,qianwen.com,DIRECT",
+  "DOMAIN-SUFFIX,tongyi.com,DIRECT",
+  "DOMAIN-SUFFIX,tongyi.aliyun.com,DIRECT",
+  "DOMAIN-SUFFIX,qwen.ai,DIRECT",
+  "DOMAIN-SUFFIX,aliyuncs.com,DIRECT",
+  "DOMAIN-SUFFIX,amap.com,DIRECT",
+  "DOMAIN-SUFFIX,autonavi.com,DIRECT",
+  "DOMAIN-SUFFIX,amapauto.com,DIRECT",
+  "DOMAIN-SUFFIX,aimatech.com,DIRECT",
+  "DOMAIN-SUFFIX,aimabike.com,DIRECT"
+]).concat(config.rules || []);
   return config;
 }
